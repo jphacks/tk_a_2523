@@ -70,7 +70,7 @@
 
 ## Usage
 
-The server provides four tools accessible through Claude Desktop:
+The server provides tools accessible through Claude Desktop:
 
 ### add_text
 - `text`: Text to add
@@ -87,6 +87,31 @@ The server provides four tools accessible through Claude Desktop:
 
 ### get_document_text
 Returns all text content from the active InDesign document.
+
+### place_object
+- `object_type`: "rectangle" or "image"
+- `x`, `y`: Top-left in points
+- `width`, `height`: Size in points
+- `page`: 1-based page number (default: 1)
+- `file_path`: Required when `object_type` is "image"
+- `fill_color`: Swatch name for rectangle fill (e.g., "Paper", "Black", "None")
+- `stroke`: Whether to apply 1pt black stroke (default: false)
+- `fit`: Image fitting for images: "none" | "proportionally" | "frame_to_content" | "content_to_frame" (default: "proportionally")
+
+Examples:
+```json
+{
+  "tool": "place_object",
+  "arguments": {"object_type": "rectangle", "x": 100, "y": 100, "width": 200, "height": 150, "page": 1, "fill_color": "Paper", "stroke": true}
+}
+```
+
+```json
+{
+  "tool": "place_object",
+  "arguments": {"object_type": "image", "x": 72, "y": 72, "width": 300, "height": 200, "page": 2, "file_path": "/path/to/image.jpg", "fit": "proportionally", "stroke": false}
+}
+```
 
 ## Requirements
 
