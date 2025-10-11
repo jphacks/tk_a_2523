@@ -6,16 +6,16 @@ from ..extend_utils.utils import execute_extend_script
 
 @server.tool()
 async def create_textframes(count: int) -> dict:
-  script = f"""
+  script = """
 var doc = getDocument();
 var result = [];
-for (var i = 0; i < {count}; i++) {
+for (var i = 0; i < %(count)d; i++) {
   var textFrame = doc.textFrames.add();
   textFrame.note = createUUID();
   result.push({{ uuid: textFrame.note }});
 }
 JSON.stringify(result);
-"""
+""" % {"count": count}
   output = execute_extend_script(script)
   return {"content": [{"type": "text", "text": f"Placed successfully.\\n\\n{output}"}]}
 
@@ -80,9 +80,9 @@ JSON.stringify(results);
 
 @server.tool()
 async def change_textframes(changes: List[Dict]) -> dict:
-  script = f"""
+  script = """
 function run() {
-  var inputs = {changes!r};
+  var inputs = %(changes)r;
   var item = null;
   
   for (var i = 0; i < inputs.length; i++) {
@@ -118,16 +118,16 @@ function run() {
   }
 }
 run();
-"""
+""" % {"changes": changes}
   execute_extend_script(script)
   return {"content": [{"type": "text", "text": "Changed successfully."}]}
 
 
 @server.tool()
 async def change_characters(uuid: str, changes: List[Dict]) -> dict:
-  script = f"""
-var inputs = {changes!r};
-var item = getPageItem("{uuid}");
+  script = """
+var inputs = %(changes)r;
+var item = getPageItem("%(uuid)s");
 
 for (var i = 0; i < inputs.length; i++) {
   var from = Math.min(inputs[i].range.from, item.characters.length);
@@ -165,7 +165,7 @@ for (var i = 0; i < inputs.length; i++) {
     }
   }
 }
-"""
+""" % {"changes": changes, "uuid": uuid}
   execute_extend_script(script)
   return {"content": [{"type": "text", "text": "Changed successfully."}]}
 

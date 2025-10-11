@@ -6,9 +6,9 @@ from ..extend_utils.utils import execute_extend_script
 
 @server.tool()
 async def create_rects(rects: List[Dict]) -> dict:
-  script = f"""
+  script = """
 var doc = getDocument();
-var inputs = {rects!r};
+var inputs = %(rects)r;
 var result = [];
 
 for (var i = 0; i < inputs.length; i++) {
@@ -21,16 +21,16 @@ for (var i = 0; i < inputs.length; i++) {
   result.push({{ uuid: rect.note }});
 }
 JSON.stringify(result);
-"""
+""" % {"rects": rects}
   output = execute_extend_script(script)
   return {"content": [{"type": "text", "text": f"Created successfully.\n\n{output}"}]}
 
 
 @server.tool()
 async def create_lines(lines: List[Dict]) -> dict:
-  script = f"""
+  script = """
 var doc = getDocument();
-var inputs = {lines!r};
+var inputs = %(lines)r;
 var result = [];
 
 for (var i = 0; i < inputs.length; i++) {
@@ -47,7 +47,7 @@ for (var i = 0; i < inputs.length; i++) {
   result.push({{ uuid: line.note }});
 }
 JSON.stringify(result);
-"""
+""" % {"lines": lines}
   output = execute_extend_script(script)
   return {"content": [{"type": "text", "text": f"Successfully created.\n\n{output}"}]}
 
@@ -78,8 +78,8 @@ JSON.stringify(result);
 
 @server.tool()
 async def change_pathitems(changes: List[Dict]) -> dict:
-  script = f"""
-var inputs = {changes!r};
+  script = """
+var inputs = %(changes)r;
 
 for (var i = 0; i < inputs.length; i++) {
   var item = getPageItem(inputs[i].uuid);
@@ -120,6 +120,6 @@ for (var i = 0; i < inputs.length; i++) {
     item.position = [x, y];
   }
 }
-"""
+""" % {"changes": changes}
   execute_extend_script(script)
   return {"content": [{"type": "text", "text": "Changed successfully."}]}

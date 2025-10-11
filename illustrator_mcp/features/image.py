@@ -6,9 +6,9 @@ from ..extend_utils.utils import execute_extend_script
 
 @server.tool()
 async def create_images(paths: List[str]) -> dict:
-  script = f"""
+  script = """
 var doc = getDocument();
-var paths = {paths!r};
+var paths = %(paths)r;
 var result = [];
 for (var i = 0; i < paths.length; i++) {
   var image = doc.placedItems.add();
@@ -17,7 +17,7 @@ for (var i = 0; i < paths.length; i++) {
   result.push({{ uuid: image.note }});
 }
 JSON.stringify(result);
-"""
+""" % {"paths": paths}
   output = execute_extend_script(script)
   return {"content": [{"type": "text", "text": f"Placed successfully.\n\n{output}"}]}
 
@@ -50,8 +50,8 @@ JSON.stringify(result);
 
 @server.tool()
 async def change_images(changes: List[dict]) -> dict:
-  script = f"""
-var inputs = {changes!r};
+  script = """
+var inputs = %(changes)r;
 
 for (var i = 0; i < inputs.length; i++) {
   var item = getPageItem(inputs[i].uuid);
@@ -79,6 +79,6 @@ for (var i = 0; i < inputs.length; i++) {
     item.height = afterHeight;
   }
 }
-"""
+""" % {"changes": changes}
   execute_extend_script(script)
   return {"content": [{"type": "text", "text": "Changed successfully."}]}

@@ -65,5 +65,5 @@ This will launch the server via stdio. The server communicates with Adobe Illust
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m illustrator_mcp
+mcp run ./illustrator_mcp/server.py:server -t stdio
 ```
