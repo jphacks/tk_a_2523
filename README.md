@@ -34,3 +34,36 @@
 #### ハッカソンで開発した独自機能・技術
 * 独自で開発したものの内容をこちらに記載してください
 * 特に力を入れた部分をファイルリンク、またはcommit_idを記載してください。
+
+
+# illustrator-mcp (Python)
+
+An MCP server for Adobe Illustrator (macOS only), rewritten in Python.
+
+## Usage
+
+Add the following to your MCP client configuration file.
+
+```json
+{
+  "mcpServers": {
+    "illustrator": {
+      "command": "python3",
+      "args": [
+        "-m", "illustrator_mcp"
+      ]
+    }
+  }
+}
+```
+
+This will launch the server via stdio. The server communicates with Adobe Illustrator by generating ExtendScript and invoking it through AppleScript (`osascript`). Illustrator will be launched automatically if needed.
+
+## Development
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m illustrator_mcp
+```
