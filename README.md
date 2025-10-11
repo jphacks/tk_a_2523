@@ -35,7 +35,6 @@
 * 独自で開発したものの内容をこちらに記載してください
 * 特に力を入れた部分をファイルリンク、またはcommit_idを記載してください。
 
-
 ## Setup
 
 1. Install uv if you haven't already:
