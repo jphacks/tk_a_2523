@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "indesign": {
+      "command": "/Users/takara/.local/bin/uv",
+      "args": [
+        "--directory",
+        "/Users/takara/Desktop/tk_a_2523/indesign-mcp",
+        "run",
+        "python",
+        "server.py"
+      ]
+    }
+  }
+}

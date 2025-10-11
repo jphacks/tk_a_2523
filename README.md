@@ -42,7 +42,27 @@ An MCP server for Adobe Illustrator (macOS only), rewritten in Python.
 
 ## Usage
 
-Add the following to your MCP client configuration file.
+Add the following to your MCP client configuration file (e.g., Claude Desktop config).
+
+### Using uv (recommended)
+
+```json
+{
+  "mcpServers": {
+    "illustrator": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/path/to/tk_a_2523",
+        "run",
+        "illustrator-mcp"
+      ]
+    }
+  }
+}
+```
+
+### Using Python directly
 
 ```json
 {
@@ -51,7 +71,10 @@ Add the following to your MCP client configuration file.
       "command": "python3",
       "args": [
         "-m", "illustrator_mcp"
-      ]
+      ],
+      "env": {
+        "PYTHONPATH": "/path/to/tk_a_2523/botyu"
+      }
     }
   }
 }
@@ -61,9 +84,30 @@ This will launch the server via stdio. The server communicates with Adobe Illust
 
 ## Development
 
+### Using uv (recommended)
+
+```bash
+# Install uv if you haven't already
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install dependencies
+uv sync
+
+# Run the server
+uv run illustrator-mcp
+
+# Or run via module
+uv run python -m illustrator_mcp
+
+# Run tests
+uv run pytest
+```
+
+### Using pip
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-mcp run ./illustrator_mcp/server.py:server -t stdio
+python -m illustrator_mcp
 ```
