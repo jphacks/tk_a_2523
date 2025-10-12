@@ -120,6 +120,28 @@ Read all graphic frames (rectangles, polygons, ovals, graphic lines) with their 
 
 Returns: Array of graphic frames with page location, geometric bounds, dimensions, rotation, and linked image information.
 
+### make_text_bold
+Make specific text bold (apply bold font style).
+- `text`: The text to make bold
+- `all_occurrences`: Apply to all occurrences of the text (default: true)
+
+### mark_text
+Mark/highlight specific text with color.
+- `text`: The text to mark
+- `color`: Mark color - "red", "yellow", "green", "blue", "magenta", or "cyan" (default: "yellow")
+- `all_occurrences`: Apply to all occurrences of the text (default: true)
+
+### apply_tracking
+Apply letter spacing (tracking) to text to adjust spacing between characters.
+- `text`: The text to apply tracking to
+- `tracking`: Tracking value (positive for more space, negative for less space, 0 for default). Typical range: -50 to 200
+- `all_occurrences`: Apply to all occurrences of the text (default: true)
+
+### justify_text
+Apply text justification (alignment) to selected text or text frame.
+- `text`: The text to justify (optional - if not provided, applies to entire story)
+- `justification`: Justification type - "left", "center", "right", "fully_justified", "left_justified", "center_justified", or "right_justified" (default: "fully_justified")
+
 ## Requirements
 
 - Python 3.7+
