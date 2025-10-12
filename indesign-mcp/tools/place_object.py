@@ -21,7 +21,7 @@ def get_tool() -> types.Tool:
                 "height": {"type": "number", "description": "Height in points"},
                 "page": {"type": "integer", "description": "1-based page number", "default": 1},
                 "file_path": {"type": "string", "description": "Image file path (required when object_type=image)"},
-                "fill_color": {"type": "string", "description": "Swatch name for rectangle fill"},
+                "fill_color": {"type": "string", "description": "Fill color: CMYK like cmyk(C,M,Y,K), HEX #RRGGBB, or swatch name"},
                 "stroke": {"type": "boolean", "description": "Apply 1pt black stroke", "default": False},
                 "fit": {
                     "type": "string",
@@ -68,13 +68,58 @@ async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
         var bottom = {y} + {height};
         var right = {x} + {width};
         var resultMsg = "";
+        // helpers for color handling
+        function ensureSwatch(doc, name) {{
+            try {{ var sw = doc.swatches.itemByName(name); if (sw && sw.isValid) return sw; }} catch (_) {{ }}
+            return null;
+        }}
+        function ensureColorFromHex(doc, hex) {{
+            var m = /^#?([A-Fa-f0-9]{{6}})$/.exec(hex);
+            if (!m) return null;
+            var r = parseInt(m[1].substr(0,2),16);
+            var g = parseInt(m[1].substr(2,2),16);
+            var b = parseInt(m[1].substr(4,2),16);
+            var name = "RGB-"+r+"-"+g+"-"+b;
+            try {{ var col = doc.colors.itemByName(name); if (col && col.isValid) return col; }} catch (_) {{ }}
+            var col = doc.colors.add({{name: name, space: ColorSpace.RGB, colorValue: [r,g,b]}});
+            return col;
+        }}
+
+        function parseCMYK(token) {{
+            var m = /^cmyk\(\s*(\d{{1,3}})\s*,\s*(\d{{1,3}})\s*,\s*(\d{{1,3}})\s*,\s*(\d{{1,3}})\s*\)$/i.exec(token);
+            if (!m) return null;
+            var c = Math.min(100, parseInt(m[1],10));
+            var m_ = Math.min(100, parseInt(m[2],10));
+            var y = Math.min(100, parseInt(m[3],10));
+            var k = Math.min(100, parseInt(m[4],10));
+            return [c, m_, y, k];
+        }}
+
+        function ensureColorFromCMYK(doc, c, m, y, k) {{
+            var name = "CMYK-"+c+"-"+m+"-"+y+"-"+k;
+            try {{ var col = doc.colors.itemByName(name); if (col && col.isValid) return col; }} catch (_) {{ }}
+            var col = doc.colors.add({{name: name, space: ColorSpace.CMYK, colorValue: [c,m,y,k]}});
+            return col;
+        }}
+
         if ("{object_type}" === "rectangle") {{
             var rect = pageRef.rectangles.add();
             rect.geometricBounds = [top, left, bottom, right];
             if ("{fill_color_js}" !== "") {{
-                try {{ rect.fillColor = doc.swatches.itemByName("{fill_color_js}"); }} catch (_) {{ }}
+                var token = "{fill_color_js}";
+                var sw = ensureSwatch(doc, token);
+                if (!sw) {{
+                    var cmyk = parseCMYK(token);
+                    if (cmyk) {{
+                        sw = ensureColorFromCMYK(doc, cmyk[0], cmyk[1], cmyk[2], cmyk[3]);
+                    }} else {{
+                        sw = ensureColorFromHex(doc, token);
+                    }}
+                }}
+                if (!sw) {{ throw new Error("Fill color not found or invalid: " + token); }}
+                rect.fillColor = sw;
             }} else {{
-                try {{ rect.fillColor = doc.swatches.itemByName("None"); }} catch (_) {{ }}
+                rect.fillColor = doc.swatches.itemByName("None");
             }}
             if ({"true" if stroke else "false"}) {{
                 rect.strokeWeight = 1;
