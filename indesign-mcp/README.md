@@ -42,21 +42,29 @@
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-2. Install dependencies:
+2. Clone the repository and navigate to the indesign-mcp directory:
+   ```bash
+   cd /path/to/tk_a_2523/indesign-mcp
+   ```
+
+3. Install dependencies with uv:
    ```bash
    uv sync
    ```
 
-3. Configure Claude Desktop by adding to your `claude_desktop_config.json`:
+4. Configure Claude Desktop by adding to your `claude_desktop_config.json`:
+   
+   **macOS/Linux**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+   
    ```json
     {
     "mcpServers": {
       "indesign": {
-        "command": "/Users/takara/.local/bin/uv",
+        "command": "uv",
         "args": [
           "run",
           "--directory",
-          "/Users/takara/Desktop/tk_a_2523/indesign-mcp",
+          "/Users/YOUR_USERNAME/Desktop/tk_a_2523/indesign-mcp",
           "python",
           "server.py"
         ],
@@ -65,28 +73,52 @@
     }
    }
    ```
+   
+   **Note**: Replace `/Users/YOUR_USERNAME/Desktop/tk_a_2523/indesign-mcp` with the actual path to your indesign-mcp directory.
 
-3. Ensure Adobe InDesign is installed and running
+5. Ensure Adobe InDesign is installed and running
 
 ## Usage
 
-The server provides four tools accessible through Claude Desktop:
+The server provides the following tools accessible through Claude Desktop:
 
 ### add_text
+Add text to an InDesign document.
 - `text`: Text to add
 - `position`: "start", "end", or "after_selection" (default: "end")
 
 ### update_text  
+Update existing text in the document.
 - `find_text`: Text to find
 - `replace_text`: Replacement text
 - `all_occurrences`: Replace all instances (default: false)
 
 ### remove_text
+Remove text from the document.
 - `text`: Text to remove
 - `all_occurrences`: Remove all instances (default: false)
 
 ### get_document_text
 Returns all text content from the active InDesign document.
+
+### read_document_info
+Read basic document information (name, page count, page size).
+
+### read_pages_info
+Read detailed page information (margins, columns, size for each page).
+- `measurement_unit`: Measurement unit for dimensions - "millimeters" or "points" (default: "millimeters")
+
+### read_text_frames
+Read all text frames with their position, size, and content.
+- `measurement_unit`: Measurement unit for dimensions - "millimeters" or "points" (default: "millimeters")
+
+Returns: Array of text frames with page location, geometric bounds, dimensions, rotation, and text content.
+
+### read_graphic_frames
+Read all graphic frames (rectangles, polygons, ovals, graphic lines) with their position, size, and linked images.
+- `measurement_unit`: Measurement unit for dimensions - "millimeters" or "points" (default: "millimeters")
+
+Returns: Array of graphic frames with page location, geometric bounds, dimensions, rotation, and linked image information.
 
 ## Requirements
 
