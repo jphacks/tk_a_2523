@@ -12,6 +12,8 @@ def get_tool() -> types.Tool:
             "properties": {
                 "label": {"type": "string", "description": "PageItem label to target (set in place_object)"},
                 "use_selection": {"type": "boolean", "description": "Use current selection if true", "default": False},
+                "pick": {"type": "string", "description": "Pick strategy when no label/selection: topmost/bottommost/leftmost/rightmost/frontmost/backmost",
+                          "enum": ["topmost", "bottommost", "leftmost", "rightmost", "frontmost", "backmost"]},
                 "x": {"type": "number", "description": "Absolute left position in points"},
                 "y": {"type": "number", "description": "Absolute top position in points"},
                 "dx": {"type": "number", "description": "Relative move in x (points)"},
@@ -20,7 +22,8 @@ def get_tool() -> types.Tool:
             },
             "anyOf": [
                 {"required": ["label"]},
-                {"required": ["use_selection"]}
+                {"required": ["use_selection"]},
+                {"required": ["pick"]}
             ]
         },
     )
@@ -29,6 +32,7 @@ def get_tool() -> types.Tool:
 async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
     label = arguments.get("label", "")
     use_selection = bool(arguments.get("use_selection", False))
+    pick = arguments.get("pick", "")
     x = arguments.get("x")
     y = arguments.get("y")
     dx = arguments.get("dx")
@@ -48,6 +52,7 @@ async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
         return str(s).replace("\\", "\\\\").replace('"', '\\"')
 
     label_js = _esc(label)
+    pick_js = _esc(pick)
 
     script = f'''
     try {{
@@ -72,6 +77,35 @@ async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
             }}
         }}
 
+        function findByPick(doc, pageIndexOrNull, pick) {{
+            var items;
+            if (pageIndexOrNull !== null) {{
+                var idx = Math.max(0, Math.min(doc.pages.length - 1, pageIndexOrNull - 1));
+                items = doc.pages[idx].allPageItems;
+            }} else {{
+                items = doc.allPageItems;
+            }}
+            if (!items || items.length === 0) return null;
+
+            var choose = function(a, b) {{ return a; }};
+            if (pick === "topmost") {{
+                choose = function(a, b) {{ return (a.geometricBounds[0] <= b.geometricBounds[0]) ? a : b; }};
+            }} else if (pick === "bottommost") {{
+                choose = function(a, b) {{ return (a.geometricBounds[2] >= b.geometricBounds[2]) ? a : b; }};
+            }} else if (pick === "leftmost") {{
+                choose = function(a, b) {{ return (a.geometricBounds[1] <= b.geometricBounds[1]) ? a : b; }};
+            }} else if (pick === "rightmost") {{
+                choose = function(a, b) {{ return (a.geometricBounds[3] >= b.geometricBounds[3]) ? a : b; }};
+            }} else if (pick === "frontmost") {{
+                choose = function(a, b) {{ return (a.zOrderPosition >= b.zOrderPosition) ? a : b; }};
+            }} else if (pick === "backmost") {{
+                choose = function(a, b) {{ return (a.zOrderPosition <= b.zOrderPosition) ? a : b; }};
+            }}
+            var best = items[0];
+            for (var i=1;i<items.length;i++) {{ best = choose(best, items[i]); }}
+            return best;
+        }}
+
         var target = null;
         if ({"true" if use_selection else "false"}) {{
             if (app.selection && app.selection.length > 0) {{
@@ -82,8 +116,11 @@ async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
         }} else if ("{label_js}" !== "") {{
             target = findByLabel(doc, "{label_js}", {page_js});
             if (!target) {{ throw new Error("No page item found with label: {label_js}"); }}
+        }} else if ("{pick_js}" !== "") {{
+            target = findByPick(doc, {page_js}, "{pick_js}");
+            if (!target) {{ throw new Error("No page item found by pick strategy: {pick_js}"); }}
         }} else {{
-            throw new Error("Either label or use_selection must be provided.");
+            throw new Error("Either label, use_selection or pick must be provided.");
         }}
 
         // Compute new bounds: [top, left, bottom, right]
