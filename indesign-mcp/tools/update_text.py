@@ -28,6 +28,10 @@ async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
     replace_text = arguments["replace_text"]
     all_occurrences = arguments.get("all_occurrences", False)
 
+    # テキストのエスケープ処理
+    escaped_find = find_text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
+    escaped_replace = replace_text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
+
     script = f'''
     try {{
         if (app.documents.length === 0) {{
@@ -39,8 +43,8 @@ async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
         }}
         app.findGrepPreferences = NothingEnum.nothing;
         app.changeGrepPreferences = NothingEnum.nothing;
-        app.findGrepPreferences.findWhat = "{find_text}";
-        app.changeGrepPreferences.changeTo = "{replace_text}";
+        app.findGrepPreferences.findWhat = "{escaped_find}";
+        app.changeGrepPreferences.changeTo = "{escaped_replace}";
         var found = doc.changeGrep({"true" if all_occurrences else "false"});
         app.findGrepPreferences = NothingEnum.nothing;
         app.changeGrepPreferences = NothingEnum.nothing;

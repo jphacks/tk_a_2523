@@ -30,7 +30,7 @@ RUNNERS["read_text_frames"] = read_layout.run_read_text_frames
 RUNNERS["read_graphic_frames"] = read_layout.run_read_graphic_frames
 
 # format_textの各ツールのランナーを追加
-RUNNERS["make_text_bold"] = format_text.run_make_text_bold
+RUNNERS["mark_text_with_outline"] = format_text.run_mark_text_with_outline
 RUNNERS["mark_text"] = format_text.run_mark_text
 RUNNERS["apply_tracking"] = format_text.run_apply_tracking
 RUNNERS["justify_text"] = format_text.run_justify_text

@@ -7,14 +7,14 @@ def get_tools() -> List[types.Tool]:
     """複数のフォーマットツールを返す"""
     return [
         types.Tool(
-            name="make_text_bold",
-            description="Make specific text bold (apply bold font style)",
+            name="mark_text_with_outline",
+            description="Mark specific text by adding an outline/stroke around the characters",
             inputSchema={
                 "type": "object",
                 "properties": {
                     "text": {
                         "type": "string",
-                        "description": "The text to make bold"
+                        "description": "The text to mark with outline"
                     },
                     "all_occurrences": {
                         "type": "boolean",
@@ -98,12 +98,12 @@ def get_tools() -> List[types.Tool]:
 
 # 後方互換性のため
 def get_tool() -> types.Tool:
-    """デフォルトのツールを返す（make_text_bold）"""
+    """デフォルトのツールを返す（mark_text_with_outline）"""
     return get_tools()[0]
 
 
-async def run_make_text_bold(arguments: Dict[str, Any]) -> List[types.TextContent]:
-    """テキストを太字にする"""
+async def run_mark_text_with_outline(arguments: Dict[str, Any]) -> List[types.TextContent]:
+    """テキストの周りにアウトライン（枠線）を追加してマークする"""
     text = arguments["text"]
     all_occurrences = arguments.get("all_occurrences", True)
     
@@ -132,35 +132,15 @@ async def run_make_text_bold(arguments: Dict[str, Any]) -> List[types.TextConten
         var changed = doc.changeGrep({find_all});
         var count = 0;
         
-        // 各検索結果に太字を適用
+        // 各検索結果にアウトライン（枠線）を適用
         for (var i = 0; i < changed.length; i++) {{
             try {{
                 var foundText = changed[i];
-                var currentFont = foundText.appliedFont;
-                var currentFontFamily = currentFont.fontFamily;
                 
-                // フォントファミリー内でBoldスタイルを探す
-                var boldStyle = null;
-                var availableFonts = app.fonts;
-                for (var j = 0; j < availableFonts.length; j++) {{
-                    var font = availableFonts[j];
-                    if (font.fontFamily === currentFontFamily) {{
-                        var styleName = font.fontStyleName.toLowerCase();
-                        if (styleName.indexOf("bold") !== -1 && styleName.indexOf("italic") === -1) {{
-                            boldStyle = font.fontStyleName;
-                            break;
-                        }}
-                    }}
-                }}
+                // アウトライン（枠線）を追加してマーク
+                foundText.strokeWeight = 0.5;
+                foundText.strokeColor = doc.swatches.item("Black");
                 
-                // Boldスタイルが見つかった場合は適用、見つからない場合はfaux boldを使用
-                if (boldStyle) {{
-                    foundText.fontStyle = boldStyle;
-                }} else {{
-                    // faux bold (疑似太字)を適用
-                    foundText.strokeWeight = 0.5;
-                    foundText.fillColor = foundText.fillColor; // 塗りを維持
-                }}
                 count++;
             }} catch (e) {{
                 // 個別のエラーは無視して続行
@@ -170,7 +150,7 @@ async def run_make_text_bold(arguments: Dict[str, Any]) -> List[types.TextConten
         app.findGrepPreferences = NothingEnum.nothing;
         app.changeGrepPreferences = NothingEnum.nothing;
         
-        "Successfully made bold: " + count + " occurrence(s) of text";
+        "Successfully marked with outline: " + count + " occurrence(s) of text";
     }} catch (e) {{
         "Error: " + e.message;
     }}
@@ -407,5 +387,5 @@ async def run_justify_text(arguments: Dict[str, Any]) -> List[types.TextContent]
 
 # ルーティング関数
 async def run(arguments: Dict[str, Any]) -> List[types.TextContent]:
-    """デフォルトのrun関数（make_text_boldを実行）"""
-    return await run_make_text_bold(arguments)
+    """デフォルトのrun関数（mark_text_with_outlineを実行）"""
+    return await run_mark_text_with_outline(arguments)
