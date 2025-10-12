@@ -94,7 +94,7 @@ Returns all text content from the active InDesign document.
 - `width`, `height`: Size in points
 - `page`: 1-based page number (default: 1)
 - `file_path`: Required when `object_type` is "image"
-- `fill_color`: Swatch name for rectangle fill (e.g., "Paper", "Black", "None")
+- `fill_color`: CMYK like `cmyk(C,M,Y,K)`（推奨）, or HEX `#RRGGBB`, or swatch name (e.g., `Paper`, `Black`, `None`)
 - `stroke`: Whether to apply 1pt black stroke (default: false)
 - `fit`: Image fitting for images: "none" | "proportionally" | "frame_to_content" | "content_to_frame" (default: "proportionally")
 
@@ -102,7 +102,7 @@ Examples:
 ```json
 {
   "tool": "place_object",
-  "arguments": {"object_type": "rectangle", "x": 100, "y": 100, "width": 200, "height": 150, "page": 1, "fill_color": "Paper", "stroke": true}
+  "arguments": {"object_type": "rectangle", "x": 100, "y": 100, "width": 200, "height": 150, "page": 1, "fill_color": "cmyk(0,60,100,0)", "stroke": true}
 }
 ```
 
