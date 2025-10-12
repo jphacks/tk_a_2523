@@ -128,10 +128,44 @@ async def run_make_text_bold(arguments: Dict[str, Any]) -> List[types.TextConten
         app.changeGrepPreferences = NothingEnum.nothing;
         
         app.findGrepPreferences.findWhat = "{escaped_text}";
-        app.changeGrepPreferences.fontStyle = "Bold";
         
-        var found = doc.findGrep({find_all});
-        var count = found.length;
+        var changed = doc.changeGrep({find_all});
+        var count = 0;
+        
+        // 各検索結果に太字を適用
+        for (var i = 0; i < changed.length; i++) {{
+            try {{
+                var foundText = changed[i];
+                var currentFont = foundText.appliedFont;
+                var currentFontFamily = currentFont.fontFamily;
+                
+                // フォントファミリー内でBoldスタイルを探す
+                var boldStyle = null;
+                var availableFonts = app.fonts;
+                for (var j = 0; j < availableFonts.length; j++) {{
+                    var font = availableFonts[j];
+                    if (font.fontFamily === currentFontFamily) {{
+                        var styleName = font.fontStyleName.toLowerCase();
+                        if (styleName.indexOf("bold") !== -1 && styleName.indexOf("italic") === -1) {{
+                            boldStyle = font.fontStyleName;
+                            break;
+                        }}
+                    }}
+                }}
+                
+                // Boldスタイルが見つかった場合は適用、見つからない場合はfaux boldを使用
+                if (boldStyle) {{
+                    foundText.fontStyle = boldStyle;
+                }} else {{
+                    // faux bold (疑似太字)を適用
+                    foundText.strokeWeight = 0.5;
+                    foundText.fillColor = foundText.fillColor; // 塗りを維持
+                }}
+                count++;
+            }} catch (e) {{
+                // 個別のエラーは無視して続行
+            }}
+        }}
         
         app.findGrepPreferences = NothingEnum.nothing;
         app.changeGrepPreferences = NothingEnum.nothing;
@@ -210,8 +244,8 @@ async def run_mark_text(arguments: Dict[str, Any]) -> List[types.TextContent]:
         app.findGrepPreferences.findWhat = "{escaped_text}";
         app.changeGrepPreferences.fillColor = highlightColor;
         
-        var found = doc.findGrep({find_all});
-        var count = found.length;
+        var changed = doc.changeGrep({find_all});
+        var count = changed.length;
         
         app.findGrepPreferences = NothingEnum.nothing;
         app.changeGrepPreferences = NothingEnum.nothing;
@@ -258,8 +292,8 @@ async def run_apply_tracking(arguments: Dict[str, Any]) -> List[types.TextConten
         app.findGrepPreferences.findWhat = "{escaped_text}";
         app.changeGrepPreferences.tracking = {tracking};
         
-        var found = doc.findGrep({find_all});
-        var count = found.length;
+        var changed = doc.changeGrep({find_all});
+        var count = changed.length;
         
         app.findGrepPreferences = NothingEnum.nothing;
         app.changeGrepPreferences = NothingEnum.nothing;
